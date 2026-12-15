@@ -55,8 +55,12 @@ missing entry means "not rated", never "fails".
 
 The workflow is automatically triggered when the
 [data combining workflow](https://github.com/clusterflick/data-combined)
-completes successfully. It can also be triggered manually via workflow dispatch
-if needed.
+completes successfully. Only the first of those runs each day is matched; the
+rest find that day's release and stop.
+
+It can also be triggered manually via workflow dispatch. A manual run always
+matches and publishes, even when a release already exists that day, so it is
+how a day's ratings are redone once a fix has landed.
 
 ## Maintenance
 
