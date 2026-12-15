@@ -19,11 +19,22 @@ jobs:
     outputs:
       should_run: ${{ steps.check.outputs.should_run }}
     steps:
+      # data-combined dispatches several times a day, and only the first of
+      # them each day is matched. A manual run is the exception: it is how a
+      # day's release is redone once a fix has landed, so it always matches
+      # and publishes, even beside a release from earlier the same day.
       - name: Check for release today
         id: check
         env:
           GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            echo "Manual run. Proceeding whether or not a release exists today."
+            echo "should_run=true" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+
           TODAY=$(TZ=Europe/London date +'%Y%m%d')
 
           # Get the latest release tag
